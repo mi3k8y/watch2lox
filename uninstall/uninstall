@@ -1,0 +1,3 @@
+#!/bin/bash
+# Nothing runs permanently: the worker is a cron job and the scan ends by itself.
+exit 0

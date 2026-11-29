@@ -1,0 +1,41 @@
+#!/usr/bin/perl
+# Watch2Lox - plugin healthcheck for LoxBerry's System > Healthcheck page.
+# Called by healthcheck.pl with "title" or "check". Reads the state files only
+# (never calls healthcheck.pl itself - that would loop).
+
+use strict;
+use warnings;
+no warnings 'once';
+use JSON;
+use LoxBerry::System;
+
+require "$lbpbindir/Watch2Lox.pm";
+
+my $mode = $ARGV[0] // 'check';
+my %r = (desc => 'Token watchdog of other plugins and network inventory (Watch2Lox)');
+if ($mode eq 'title') { print encode_json(\%r); exit 0; }
+
+my $c  = Watch2Lox::load_cfg();
+my $st = Watch2Lox::read_state();
+my @bad;
+for my $t (@{ $c->{tokens} }) {
+    my $s = $st->{tokens}{ $t->{id} } or next;
+    push @bad, "$t->{name}: $Watch2Lox::STATE_TEXT[$s->{state}]" if $s->{state};
+}
+my @warn;
+my $hb = Watch2Lox::read_file1("$lbplogdir/worker.heartbeat") // 0;
+push @warn, 'worker has not run for ' . Watch2Lox::fmt_dur(time() - $hb) if time() - $hb > 600;
+if ($c->{global}{net_enable}) {
+    my $net = Watch2Lox::load_json($Watch2Lox::NET_FILE, {});
+    my $unk = grep { $net->{devices}{$_}{online} && !Watch2Lox::dev_cfg($c, $_)->{known} } keys %{ $net->{devices} || {} };
+    push @warn, "$unk unknown device(s) online" if $unk && $c->{global}{net_alert_new};
+}
+if (@bad) { $r{status} = 3; $r{result} = 'Token not renewed: ' . join('; ', @bad) . (@warn ? ' | ' . join('; ', @warn) : ''); }
+elsif (@warn) { $r{status} = 4; $r{result} = join('; ', @warn); }
+else {
+    $r{status} = 5;
+    $r{result} = scalar(grep { $_->{enabled} } @{ $c->{tokens} }) . ' token source(s) OK';
+}
+$r{url} = '/admin/plugins/watch2lox/index.cgi';
+print encode_json(\%r);
+exit 0;

@@ -1,0 +1,15 @@
+<h2>Watch2Lox</h2>
+<p>One plugin, one Virtual UDP Input in Loxone Config for three things:</p>
+<ul>
+<li><b>Tokens</b> - watches whether other plugins renew their access tokens (Rituals2Lox, BMW CarData, INSTAR Cloud, or any file you add). Only local files are read; no API is called and no token value is shown or sent.</li>
+<li><b>LoxBerry health</b> - runs LoxBerry's own <code>sbin/healthcheck.pl</code> (the same checks as System &gt; Healthcheck, including other plugins' checks) and sends each result plus raw system values.</li>
+<li><b>Network devices</b> - finds every device in the LoxBerry subnet and identifies it from MAC manufacturer, host names, mDNS/Bonjour, UPnP, NetBIOS, open ports and web page titles. Devices can get a name, be marked as known, and be sent to Loxone as presence or offline alarm.</li>
+</ul>
+<h3>Values</h3>
+<p>Problem values use 0 = fine. Values are sent only when they change; "Resend all values" in Settings refreshes Loxone periodically.</p>
+<h3>Tips</h3>
+<ul>
+<li>After the first network scan use "Mark all online devices as known" - from then on <code>net.new_device</code> reports only new devices.</li>
+<li>Phones with a private (randomised) WiFi address show no manufacturer. Give them a name; the address stays stable per network.</li>
+<li>LoxBerry cannot tell WiFi from cable - only the router / access point knows that.</li>
+</ul>
